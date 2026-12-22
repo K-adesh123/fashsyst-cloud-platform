@@ -1,5 +1,13 @@
 # FASHSYST Cloud Platform
-A DevOps portfolio project for deploying and operating a business enquiry API on AWS using Docker, Terraform, and GitHub Actions.
+An early-stage open-source DevOps reference for deploying and operating a containerized business enquiry API on AWS using Docker, Terraform, and GitHub Actions. Maintained by FASHSYST as a practical learning and reproducibility project.
+
+[Reuse guide](docs/reuse.md) · [Architecture](docs/architecture.md) · [Contribution guide](CONTRIBUTING.md) · [Roadmap](ROADMAP.md) · [MIT License](LICENSE)
+
+## Who this is for
+
+Independent developers, DevOps learners, and small teams — including builders in African and other resource-constrained markets — who want a reproducible path from a local API to a tested cloud environment. The project is intended to bridge introductory tutorials and real deployment practices with documented evidence, operational checks, and cost-aware teardown. This is an intended audience, not a claim of current external adoption.
+
+Start with the local Docker example; no AWS account is required for that workflow. Before using the infrastructure in a different AWS account, follow the [safe adaptation guide](docs/reuse.md). The historical Terraform configuration is currently account-specific rather than a portable module.
 
 ## Business purpose
 
@@ -53,7 +61,12 @@ This development setup has no load balancer, custom domain, HTTPS endpoint, or d
 
 ## Run locally with Docker
 
-Run commands from the repository root.
+Clone the repository and run commands from its root. Use a machine with Docker installed.
+
+```bash
+git clone https://github.com/K-adesh123/fashsyst-cloud-platform.git
+cd fashsyst-cloud-platform
+```
 
 Build the image:
 
@@ -91,23 +104,23 @@ docker rm fashsyst-api
 
 ## Check Terraform configuration
 
-Authenticate with the configured AWS profile before operations that access AWS.
+Local checks can be run without an AWS account. Initialize providers with the backend disabled for local validation. Before operations that access AWS, adapt the historical configuration to your own authorized account using the [reuse guide](docs/reuse.md).
 
 From the repository root:
 
 ```bash
-terraform -chdir=infrastructure/environments/dev fmt -check
+terraform -chdir=infrastructure/environments/dev fmt -check -recursive
+terraform -chdir=infrastructure/environments/dev init -backend=false -input=false -lockfile=readonly
 terraform -chdir=infrastructure/environments/dev validate
-terraform -chdir=infrastructure/environments/dev plan
 ```
 
-Review the plan before applying changes.
+These commands do not deploy AWS resources. For cloud planning and deployment, configure your own backend and account settings first; review the plan and estimated costs before applying changes.
 
 ## Rebuild after teardown
 
 The former S3 backend bucket and ECR images have been deleted. The old restart procedure (changing desired_count alone) is insufficient.
 
-To rebuild, first provision the bootstrap state bucket using its separate local state, then initialize the development S3 backend. Review the development plan, recreate ECR and supporting resources, build and publish the image referenced by the task definition, and enable the ECS service only when the image is available. Recheck the allowed public IPv4 address before testing. Review each plan; do not apply infrastructure simply to inspect this project.
+To rebuild in an authorized sandbox after adapting the configuration for your own account, first provision the bootstrap state bucket using its separate local state, then initialize the development S3 backend. Review the development plan, recreate ECR and supporting resources, build and publish the image referenced by the task definition, and enable the ECS service only when the image is available. Recheck the allowed public IPv4 address before testing. Review each plan; do not apply infrastructure simply to inspect this project.
 
 State backups are private and excluded from Git. The bootstrap configuration retains force_destroy = false and prevent_destroy = true as its normal safeguards.
 
@@ -116,3 +129,11 @@ State backups are private and excluded from Git. The bootstrap configuration ret
 This milestone demonstrates a tested container and a manually deployed AWS development environment. It is not a completed business enquiry system. AWS OIDC publishing/deployment is deferred because this account restricts IAM identity provider functionality. HTTPS, enquiry endpoints, PostgreSQL, monitoring alarms, and recovery testing remain future work.
 
 Deleting this lab does not establish that the whole AWS account has no costs. Inventory checks shown in the evidence are limited to the services and region queried; billing review and other-region checks are separate.
+
+## Contribute
+
+Read the [contribution guide](CONTRIBUTING.md) for setup, verification and pull request expectations. The [roadmap](ROADMAP.md) separates proposed improvements from completed work. If you reproduce the project independently, we welcome non-sensitive feedback through GitHub issues. External usage is still unverified.
+
+## License
+
+Original project software and associated documentation are licensed under the [MIT License](LICENSE). Third-party components, trademarks and services retain their own terms.
